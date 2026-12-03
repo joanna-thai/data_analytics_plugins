@@ -9,18 +9,23 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.13"]
         extras: ["minimal", "full"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      # setup-uv installs any CPython version (including 3.9, which actions/setup-python
+      # no longer provides on current Ubuntu runners) and activates a virtualenv.
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python }}
+          activate-environment: true
       - name: Install test deps
         run: |
-          python -m pip install --upgrade pip pytest
-          if [ "${{ matrix.extras }}" = "full" ]; then pip install -r requirements-optional.txt; fi
+          uv pip install pytest
+          if [ "${{ matrix.extras }}" = "full" ]; then uv pip install -r requirements-optional.txt; fi
+          python --version
       - name: Generated files up to date
         run: python tools/build.py --check
       - name: Validate plugin structure
