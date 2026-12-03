@@ -73,3 +73,25 @@ def test_semicolon_csv_and_duplicates(tmp_path):
 
 def test_missing_file_returns_2(tmp_path):
     assert pdm.main([str(tmp_path / "nope.csv")]) == 2
+
+
+NA_CSV = "id,region\n1,NA\n2,EMEA\n3,NA\n4,\n"
+
+
+def test_na_is_a_value_by_default_and_flagged(tmp_path):
+    r = _profile(tmp_path, NA_CSV)
+    region = {c["name"]: c for c in r["columns"]}["region"]
+    assert region["nulls"] == 1                      # only the empty string
+    assert any("null-like text 'NA'" in f for f in region["flags"])
+
+
+def test_null_tokens_opt_in(tmp_path):
+    p = tmp_path / "na.csv"
+    p.write_text(NA_CSV)
+    out = tmp_path / "r2.json"
+    assert pdm.main([str(p), "--format", "json", "--out", str(out), "--null-tokens", "NA"]) == 0
+    region = {c["name"]: c for c in json.loads(out.read_text())["columns"]}["region"]
+    assert region["nulls"] == 3
+    # the option must not leak into the next call
+    r = _profile(tmp_path, NA_CSV)
+    assert {c["name"]: c for c in r["columns"]}["region"]["nulls"] == 1

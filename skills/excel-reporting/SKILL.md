@@ -31,7 +31,10 @@ emailed — aggregate or mask first). If missing, suggest `/da-setup`.
 2. **Prepare data upstream** (SQL/pandas): final grain, clean types, sorted,
    business column names. Aggregate if rows > ~200k (usability) and **must**
    aggregate/split if rows ≥ 1,048,576 (hard limit incl. header).
-3. **Quick start** for a CSV:
+3. **Start from the script, not a blank workbook.** It already applies the rules below
+   (Table, live formulas with cached results, native chart, README). Customise its
+   output instead of re-writing workbook code by hand. `da-excel-report` is the same
+   script on PATH in Claude Code:
    ```bash
    python3 <this-skill-dir>/scripts/build_excel_report.py data.csv -o report.xlsx \
        --date-col order_date --category-col region --value-cols revenue orders \
@@ -65,6 +68,13 @@ emailed — aggregate or mask first). If missing, suggest `/da-setup`.
 * **Named ranges** for single inputs (`Target_Growth`), used in formulas.
 * **Native charts** built from cell ranges — editable, theme-aware, update with
   data. Images (matplotlib PNG) only for chart types Excel lacks, labelled static.
+* **Cached formula results**: with xlsxwriter pass the computed value
+  (`write_formula(r, c, "=SUM(...)", fmt, value)`), otherwise previews (Finder, Outlook,
+  Slack, Drive) and pandas/openpyxl readers see 0. openpyxl can't store them: set
+  `wb.calculation.fullCalcOnLoad = True` and prefer xlsxwriter for shared files.
+* **Chart honesty**: column/bar value axes start at 0; a line chart may zoom, but say
+  so in the title or axis label. Never encode meaning with red vs green alone; use the
+  colourblind-safe palette from `data-visualization` (blue/orange, or grey + one accent).
 * **Number formats** instead of rounding values: `#,##0`, `#,##0.00`, `0.0%`,
   `$#,##0,"k"` (thousands), `yyyy-mm-dd`. Store percentages as fractions.
 * **Dates as real dates** (serials with a format), never text.

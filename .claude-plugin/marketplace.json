@@ -3,14 +3,14 @@
   "owner": { "name": "data-analytics-plugins contributors" },
   "metadata": {
     "description": "Data analytics & data science toolkit for AI coding agents",
-    "version": "0.1.1"
+    "version": "0.1.2"
   },
   "plugins": [
     {
       "name": "data-analytics",
       "source": "./",
       "description": "Skills, commands, specialist agents and safety hooks for data analysts and data scientists across SQL warehouses, Python, dbt and BI tools.",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "data",
       "strict": true
     }

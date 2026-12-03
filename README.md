@@ -135,6 +135,22 @@ Then, inside your data project:
 | `secret_guard` | PreToolUse (Write/Edit) | Blocks hard-coded passwords, tokens, private keys, and connection strings that contain a password |
 | `sql_lint` | PostToolUse (Write/Edit `.sql`) | Runs sqlfluff in your dialect, plus NULL/UNION/BETWEEN correctness checks |
 
+### Command-line helpers (`bin/`; on `PATH` automatically in Claude Code)
+
+| Command | Wraps |
+|---|---|
+| `da-profile <file>` | EDA profile of CSV/TSV/JSONL/Parquet/Excel |
+| `da-dq-check <file> --config checks.json` | Declarative data-quality checks, CI-friendly exit code |
+| `da-ab-test sample-size\|analyze-proportions\|analyze-means\|srm` | Experiment calculator |
+| `da-contribution <csv> --period-col … --base … --compare …` | Mix/rate and segment contribution analysis |
+| `da-pii-scan <files>` | PII scan with masked samples |
+| `da-sql-check <file.sql>` | SQL risk lint and dialect transpile |
+| `da-excel-report <csv> -o report.xlsx` | Excel report with a Table, live formulas and a native chart |
+| `da-test-connection` | Warehouse connection test from env vars |
+| `da-detect-stack` | Stack detection for `DATA_CONTEXT.md` |
+
+In other agents, run the scripts directly: `python3 skills/<skill>/scripts/<script>.py`.
+
 ### Connections (`mcp/`)
 
 The [mcp/README.md](mcp/README.md) covers read-only MCP server setups for DuckDB/MotherDuck,
@@ -166,6 +182,7 @@ skills/                21 skills (source of truth)
 commands/              18 commands (source of truth: *.md; *.toml generated for Gemini)
 agents/                10 specialist agents (source of truth)
 hooks/                 hooks.json + stdlib-Python hook scripts
+bin/                   da-* command wrappers for the helper scripts (on PATH in Claude Code)
 com.github.copilot/    generated Copilot agent profiles
 dist/                  generated per-agent files used by tools/install.py
 mcp/                   MCP server snippets per agent

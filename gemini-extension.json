@@ -1,6 +1,6 @@
 {
   "name": "data-analytics",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Data analytics & data science toolkit: SQL across warehouses, Python, dbt, EDA, data quality, statistics, ML and BI skills, commands and agents.",
   "contextFileName": "GEMINI.md"
 }

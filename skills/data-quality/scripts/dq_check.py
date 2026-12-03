@@ -18,7 +18,9 @@ Config is JSON (stdlib) or YAML (needs PyYAML):
 
 Every check accepts optional "name", "severity" ("error" | "warn", default
 "error") and, for column checks, "allow_null" (default true except not_null).
-Null tokens: empty string, NA, N/A, null, None, NaN.
+Null tokens: only the empty string by default ("NA" can be a real value, e.g. North
+America). Add more with --null-tokens "NA,N/A,null" or a top-level "null_tokens" list
+in the config.
 
 Exit code: 0 all error-severity checks pass, 1 an error check failed, 2 usage error.
 
@@ -38,7 +40,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-NULL_TOKENS = {"", "na", "n/a", "null", "none", "nan", "#n/a"}
+NULL_TOKENS = {""}
 SAMPLE_FAILURES = 5
 
 
@@ -283,6 +285,8 @@ def main(argv=None) -> int:
     ap.add_argument("--config", required=True, help="checks config (.json, or .yml with PyYAML)")
     ap.add_argument("--format", choices=["markdown", "json"], default="markdown")
     ap.add_argument("--delimiter", help="force delimiter for text files")
+    ap.add_argument("--null-tokens", default="",
+                    help='extra text values to treat as null, comma-separated (e.g. "NA,N/A,null")')
     ap.add_argument("--now", help="ISO timestamp to use as 'now' for freshness (default: current UTC)")
     args = ap.parse_args(argv)
 
@@ -292,6 +296,9 @@ def main(argv=None) -> int:
             print(f"error: file not found: {p}", file=sys.stderr)
             return 2
     config = load_config(cfg_path)
+    extra = [t for t in args.null_tokens.split(",") if t.strip()] + list(config.get("null_tokens", []))
+    NULL_TOKENS.clear()
+    NULL_TOKENS.update({""} | {str(t).strip().lower() for t in extra})
     columns, rows = load_rows(path, args.delimiter)
     now = to_datetime(args.now) if args.now else None
     results = run_checks(columns, rows, config, now=now)

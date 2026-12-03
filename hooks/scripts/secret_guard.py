@@ -72,7 +72,8 @@ def main() -> None:
     if not hits:
         return
     emit("PreToolUse", permissionDecision="deny", permissionDecisionReason=(
-        f"data-analytics secret guard: the content for {path or 'this file'} appears to contain "
+        f"BLOCKED on purpose by the data-analytics secret guard (not a crash): the content for "
+        f"{path or 'this file'} appears to contain "
         f"{', '.join(dict.fromkeys(hits))}. Do not hard-code credentials: read them from environment "
         "variables (os.environ[...] / ${VAR}), a git-ignored .env, a secrets manager, or the "
         "warehouse's SSO/key-pair auth. If this is a false positive, use an obvious placeholder "

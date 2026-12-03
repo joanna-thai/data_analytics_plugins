@@ -167,3 +167,22 @@ def test_hooks_json_references_existing_scripts():
             for h in group["hooks"]:
                 script = h["command"].split("/hooks/scripts/")[1].split('"')[0]
                 assert (SCRIPTS / script).is_file(), script
+
+
+def test_sql_lint_uses_skill_rules(tmp_path):
+    f = tmp_path / "q.sql"
+    f.write_text("select * from orders o, customers c where o.id = c.id")
+    out = run_hook("sql_lint.py", {"tool_input": {"file_path": str(f)}}, env={"PATH": "/usr/bin:/bin"})
+    assert "select-star" in out["additionalContext"] and "cartesian-join" in out["additionalContext"]
+
+
+def test_sql_lint_falls_back_when_hooks_vendored_alone(tmp_path):
+    import shutil
+    vendored = tmp_path / "a" / "b" / "hooks"
+    shutil.copytree(SCRIPTS, vendored)
+    f = tmp_path / "q.sql"
+    f.write_text("select a from t where id not in (select id from u)")
+    proc = subprocess.run([sys.executable, str(vendored / "sql_lint.py")],
+                          input=json.dumps({"tool_input": {"file_path": str(f)}}),
+                          capture_output=True, text=True, timeout=30, env={"PATH": "/usr/bin:/bin"})
+    assert "NOT EXISTS" in json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]

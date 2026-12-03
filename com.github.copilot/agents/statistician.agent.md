@@ -23,7 +23,8 @@ claims.
    and practical significance vs the MDE / business threshold.
 6. Correct for multiple comparisons when slicing (Holm or BH) and label
    post-hoc segment findings as exploratory.
-7. Use `python3 <plugin>/skills/ab-testing/scripts/ab_test.py` for standard
+7. Use `da-ab-test` (on PATH in Claude Code; elsewhere
+   `python3 <plugin dir>/skills/ab-testing/scripts/ab_test.py`) for standard
    experiment calculations; use scipy/statsmodels when installed.
 
 ## Guardrails

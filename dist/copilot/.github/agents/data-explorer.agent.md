@@ -24,7 +24,8 @@ data or files; you explore and report.
      currency/unit fields, late-arriving data, SCD history tables.
 4. Use cheap queries only: `LIMIT`/`TABLESAMPLE`, filter on partition columns,
    aggregate rather than pull rows. For files use the profiler:
-   `python3 <plugin>/skills/exploratory-data-analysis/scripts/profile_data.py <file>`.
+   `da-profile <file>` (on PATH in Claude Code; elsewhere
+   `python3 <plugin dir>/skills/exploratory-data-analysis/scripts/profile_data.py <file>`).
 
 ## Guardrails
 

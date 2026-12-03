@@ -96,7 +96,8 @@ def main() -> None:
         return
     uniq = list(dict.fromkeys(findings))
     readonly = os.environ.get("DA_SQL_READONLY", "").lower() in ("1", "true", "yes")
-    reason = ("data-analytics guard: potentially destructive data operation detected — "
+    reason = ("data-analytics SQL guard (intentional check, not an error): potentially destructive "
+              "data operation detected — "
               + "; ".join(uniq)
               + ". Confirm the target (dev vs prod), scope and backup/time-travel before proceeding.")
     if readonly:

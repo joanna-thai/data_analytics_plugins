@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Detect a project's data stack for DATA_CONTEXT.md.
+# On PATH automatically when installed as a Claude Code plugin; elsewhere call the script directly.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$here/../skills/data-project-context/scripts/detect_stack.py" "$@"

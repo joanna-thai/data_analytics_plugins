@@ -27,7 +27,11 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
-NULL_TOKENS = {"", "na", "n/a", "null", "none", "nan", "nil", "-", "#n/a"}
+# Only empty strings are missing by default: "NA" is often a real value (North America,
+# Namibia, "not applicable" as a category). Opt in with --null-tokens "NA,N/A,null".
+NULL_TOKENS = {""}
+# Text that *might* mean missing; reported as a flag for a human to decide, never auto-nulled.
+NULL_LIKE_TOKENS = {"na", "n/a", "null", "none", "nan", "nil", "-", "#n/a", "missing", "unknown", "?"}
 PII_NAME_RE = re.compile(
     r"(e[-_]?mail|phone|mobile|ssn|social_sec|passport|national_id|tax_id|nin\b|"
     r"first_?name|last_?name|full_?name|surname|address|street|postcode|zip(_?code)?|"
@@ -176,7 +180,7 @@ def _load_excel(path: Path, sheet, sample, seed):
     if sheet is None and len(xls.sheet_names) > 1:
         print(f"note: profiling first sheet '{sheet_name}' of {xls.sheet_names}; use --sheet",
               file=sys.stderr)
-    df = pd.read_excel(xls, sheet_name=sheet_name)
+    df = pd.read_excel(xls, sheet_name=sheet_name, keep_default_na=False, na_values=[""])
     total = len(df)
     if sample and total > sample:
         df = df.sample(n=sample, random_state=seed)
@@ -349,6 +353,11 @@ def profile_column(name, values, top_n):
         col["flags"].append("constant")
     if col["null_pct"] >= 50:
         col["flags"].append(f"high null rate ({col['null_pct']}%)")
+    null_like = Counter(v.strip() for v in values if isinstance(v, str) and v.strip().lower() in NULL_LIKE_TOKENS)
+    if null_like:
+        tok, cnt = null_like.most_common(1)[0]
+        col["flags"].append(f"null-like text '{tok}' in {sum(null_like.values()):,} rows — a real value "
+                            f"(e.g. NA = North America) or missing? If missing, re-run with --null-tokens")
     if dtype == "mixed":
         col["flags"].append(f"mixed types {dict(kinds_nn)}")
     if dtype == "string" and non_null:
@@ -506,12 +515,17 @@ def main(argv=None) -> int:
     ap.add_argument("--format", choices=["markdown", "json"], default="markdown")
     ap.add_argument("--out", help="write the report to this file instead of stdout")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--null-tokens", default="",
+                    help='extra text values to treat as missing, comma-separated (e.g. "NA,N/A,null"); '
+                         "by default only empty strings are missing")
     args = ap.parse_args(argv)
 
     path = Path(args.path)
     if not path.is_file():
         print(f"error: file not found: {path}", file=sys.stderr)
         return 2
+    NULL_TOKENS.clear()
+    NULL_TOKENS.update({""} | {t.strip().lower() for t in args.null_tokens.split(",") if t.strip()})
     sample = args.sample or None
     columns, rows, total, engine = load(path, args.sheet, sample, args.delimiter, args.seed)
     profiles, keys, pairs, dupes = profile(columns, rows, args.top)

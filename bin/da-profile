@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Profile a CSV/TSV/JSONL/Parquet/Excel file into a markdown EDA report.
+# On PATH automatically when installed as a Claude Code plugin; elsewhere call the script directly.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$here/../skills/exploratory-data-analysis/scripts/profile_data.py" "$@"

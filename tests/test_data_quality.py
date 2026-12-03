@@ -77,3 +77,14 @@ def test_cli_exit_codes(tmp_path, capsys):
 def test_example_config_is_valid(tmp_path):
     cfg = json.loads((ROOT / "skills" / "data-quality" / "assets" / "checks.example.json").read_text())
     assert {c["type"] for c in cfg["checks"]} <= set(dq.CHECKS)
+
+
+def test_na_not_null_by_default_but_configurable(tmp_path):
+    data = tmp_path / "na.csv"
+    data.write_text("id,region\n1,NA\n2,EMEA\n")
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps({"checks": [{"type": "not_null", "column": "region"}]}))
+    assert dq.main([str(data), "--config", str(cfg), "--format", "json"]) == 0
+    assert dq.main([str(data), "--config", str(cfg), "--format", "json", "--null-tokens", "NA"]) == 1
+    cfg.write_text(json.dumps({"null_tokens": ["NA"], "checks": [{"type": "not_null", "column": "region"}]}))
+    assert dq.main([str(data), "--config", str(cfg), "--format", "json"]) == 1

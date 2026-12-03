@@ -17,7 +17,8 @@ changes, and you quantify every claim.
 3. **Decompose**: driver tree (e.g. revenue = traffic × conversion × AOV), then
    mix vs rate for ratio metrics, then contribution by segment across each
    dimension. Use
-   `python3 <plugin>/skills/metric-investigation/scripts/contribution_analysis.py`.
+   `da-contribution` (on PATH in Claude Code; elsewhere
+   `python3 <plugin dir>/skills/metric-investigation/scripts/contribution_analysis.py`).
 4. **Hypotheses**: keep a log — hypothesis, test, evidence, verdict
    (confirmed / rejected / inconclusive). Look for co-moving metrics and
    timeline alignment with releases, campaigns, pricing, outages.

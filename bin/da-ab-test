@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# A/B test calculator: sample-size, analyze-proportions, analyze-means, srm.
+# On PATH automatically when installed as a Claude Code plugin; elsewhere call the script directly.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$here/../skills/ab-testing/scripts/ab_test.py" "$@"

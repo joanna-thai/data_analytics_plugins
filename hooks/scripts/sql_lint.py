@@ -32,6 +32,24 @@ HEURISTICS = [
 ]
 
 
+def shared_rule_findings(text: str) -> list[str] | None:
+    """Run the sql-analysis skill's rule set (sql_check.py) so the hook and the skill agree.
+
+    Returns None when the skill isn't next to the hooks (e.g. hooks vendored on their own).
+    """
+    script = Path(__file__).resolve().parents[2] / "skills" / "sql-analysis" / "scripts" / "sql_check.py"
+    if not script.is_file():
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("da_sql_check", script)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["da_sql_check"] = mod
+    spec.loader.exec_module(mod)
+    findings = mod.regex_checks(text, {})
+    return [f"L{f.line} {f.rule} ({f.severity}): {f.message}" for f in mod.dedupe(findings)]
+
+
 def find_sqlfluff_config(path: Path, root: Path) -> bool:
     cur = path.parent.resolve()
     root = root.resolve()
@@ -63,8 +81,15 @@ def main() -> None:
     root = project_root(event)
     text = _safe_read(path)
     notes: list[str] = []
+    shared = shared_rule_findings(text)
+    if shared is not None:
+        notes.extend(shared)
+        # sql_check covers NOT IN / BETWEEN; keep only the heuristics it doesn't have
+        extra = HEURISTICS[2:]
+    else:
+        extra = HEURISTICS
     low = re.sub(r"--[^\n]*", "", text.lower())
-    for pat, msg in HEURISTICS:
+    for pat, msg in extra:
         if re.search(pat, low):
             notes.append(msg)
 

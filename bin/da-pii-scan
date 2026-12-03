@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Scan CSV/text files for likely PII; prints masked samples only.
+# On PATH automatically when installed as a Claude Code plugin; elsewhere call the script directly.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$here/../skills/data-privacy-governance/scripts/pii_scan.py" "$@"

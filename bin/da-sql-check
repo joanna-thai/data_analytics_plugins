@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Lint/transpile SQL: risky patterns, cartesian joins, NOT IN, destructive statements.
+# On PATH automatically when installed as a Claude Code plugin; elsewhere call the script directly.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 "$here/../skills/sql-analysis/scripts/sql_check.py" "$@"

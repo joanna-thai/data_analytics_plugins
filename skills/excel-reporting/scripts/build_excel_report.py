@@ -169,6 +169,61 @@ def plan(args, header, kinds, rows):
 
 
 # ----------------------------------------------------------------------------- content model
+def _num(v):
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return v
+    try:
+        return float(str(v).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def cached_results(header, rows, p, cells):
+    """Pre-compute what each Summary formula evaluates to.
+
+    xlsxwriter stores this as the formula's cached result, so file previews (Finder,
+    Outlook, Slack, Google Drive) and libraries that don't recalculate show real numbers
+    instead of 0. Excel still recalculates on open.
+    """
+    out = {}
+    cat_rows = {}
+    for (r, c, v, _style) in cells:
+        if not (isinstance(v, str) and v.startswith("=")):
+            continue
+        func = v[1:v.index("(")]
+        if func == "SUMIFS":
+            label = next(val for (rr, cc, val, _s) in cells if rr == r and cc == 0)
+            vi = p["value_idx"][c - 1]
+            ci = p["cat_idx"]
+            key = (ci, vi)
+            if key not in cat_rows:
+                agg = {}
+                for row in rows:
+                    x = _num(row[vi]) if vi < len(row) else None
+                    if x is not None:
+                        agg[str(row[ci])] = agg.get(str(row[ci]), 0) + x
+                cat_rows[key] = agg
+            out[(r, c)] = cat_rows[key].get(str(label), 0)
+            continue
+        vi = p["value_idx"][r - 3]
+        nums = [x for x in (_num(row[vi]) for row in rows if vi < len(row)) if x is not None]
+        if not nums:
+            out[(r, c)] = 0
+        elif func == "SUM":
+            out[(r, c)] = sum(nums)
+        elif func == "AVERAGE":
+            out[(r, c)] = sum(nums) / len(nums)
+        elif func == "MIN":
+            out[(r, c)] = min(nums)
+        elif func == "MAX":
+            out[(r, c)] = max(nums)
+        elif func == "COUNT":
+            out[(r, c)] = len(nums)
+    return out
+
+
 def summary_cells(header, rows, p, data_sheet="Data"):
     """Return list of (row, col, value_or_formula, style) for the Summary sheet."""
     n = len(rows)
@@ -269,12 +324,13 @@ def build_xlsxwriter(out, args, header, kinds, rows, p):
 
     wsum = wb.add_worksheet("Summary")
     cells, breakdown = summary_cells(header, rows, p)
+    cached = cached_results(header, rows, p, cells)
     for r, c, v, style in cells:
         fmt = {"title": f_title, "header": f_header, "count": f_count}.get(style)
         if style and style.startswith("num:"):
             fmt = num_fmts[int(style[4:])]
         if isinstance(v, str) and v.startswith("="):
-            wsum.write_formula(r, c, v, fmt)
+            wsum.write_formula(r, c, v, fmt, cached.get((r, c), 0))
         else:
             wsum.write(r, c, v, fmt)
     wsum.set_column(0, 0, 28)
@@ -392,6 +448,10 @@ def build_openpyxl(out, args, header, kinds, rows, p):
         chart.legend = None
     anchor_row = (breakdown["last_row"] + 4) if breakdown else len(p["value_idx"]) + 7
     wsum.add_chart(chart, f"A{anchor_row}")
+    # openpyxl cannot store cached formula results: ask Excel to recalculate on open.
+    # Previews that don't calculate will show blanks — prefer xlsxwriter for shared files.
+    from openpyxl.workbook.properties import CalcProperties
+    wb.calculation = CalcProperties(fullCalcOnLoad=True)
     wb.save(out)
 
 
