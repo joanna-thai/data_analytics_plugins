@@ -1,0 +1,52 @@
+{
+  "mcpServers": {
+    "duckdb": {
+      "command": "uvx",
+      "args": ["mcp-server-motherduck", "--db-path", "./data/analytics.duckdb"]
+    },
+    "postgres": {
+      "command": "uvx",
+      "args": ["postgres-mcp", "--access-mode=restricted"],
+      "env": { "DATABASE_URI": "${DATABASE_URI}" }
+    },
+    "bigquery": {
+      "command": "npx",
+      "args": ["-y", "@toolbox-sdk/server", "--prebuilt=bigquery", "--stdio"],
+      "env": {
+        "BIGQUERY_PROJECT": "${BIGQUERY_PROJECT}",
+        "BIGQUERY_READONLY": "true",
+        "BIGQUERY_MAXIMUM_BYTES_BILLED": "10000000000"
+      }
+    },
+    "snowflake": {
+      "type": "http",
+      "url": "https://${SNOWFLAKE_ACCOUNT_URL}/api/v2/databases/${SNOWFLAKE_MCP_DATABASE}/schemas/${SNOWFLAKE_MCP_SCHEMA}/mcp-servers/${SNOWFLAKE_MCP_SERVER}",
+      "headers": { "Authorization": "Bearer ${SNOWFLAKE_PAT}" }
+    },
+    "databricks-sql": {
+      "type": "http",
+      "url": "https://${DATABRICKS_HOST}/api/2.0/mcp/sql",
+      "headers": { "Authorization": "Bearer ${DATABRICKS_TOKEN}" }
+    },
+    "redshift": {
+      "command": "uvx",
+      "args": ["awslabs.redshift-mcp-server@latest"],
+      "env": { "AWS_PROFILE": "${AWS_PROFILE}", "AWS_REGION": "${AWS_REGION}" }
+    },
+    "dbt": {
+      "command": "uvx",
+      "args": ["dbt-mcp"],
+      "env": { "DBT_PROJECT_DIR": "${DBT_PROJECT_DIR}", "DBT_PATH": "${DBT_PATH}" }
+    },
+    "tableau": {
+      "command": "npx",
+      "args": ["-y", "@tableau/mcp-server@latest"],
+      "env": {
+        "SERVER": "${TABLEAU_SERVER}",
+        "SITE_NAME": "${TABLEAU_SITE_NAME}",
+        "PAT_NAME": "${TABLEAU_PAT_NAME}",
+        "PAT_VALUE": "${TABLEAU_PAT_VALUE}"
+      }
+    }
+  }
+}

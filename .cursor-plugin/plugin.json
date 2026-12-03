@@ -1,0 +1,13 @@
+{
+  "name": "data-analytics",
+  "description": "Skills, commands, specialist agents and rules for data analysts and data scientists: SQL across warehouses, Python, dbt, EDA, data quality, statistics, ML and BI tools.",
+  "version": "0.1.0",
+  "author": { "name": "data-analytics-plugins contributors" },
+  "license": "MIT",
+  "keywords": ["data-analytics", "data-science", "sql", "dbt", "power-bi"],
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "commands": "./commands/",
+  "rules": "./dist/cursor/rules/",
+  "hooks": "./.cursor-plugin/hooks.json"
+}

@@ -1,0 +1,37 @@
+# Append the servers you need to ~/.codex/config.toml (never commit secrets).
+# Codex starts MCP servers with a minimal environment: forward the variables a server
+# needs with `env_vars` (verify the key on your Codex version: `codex mcp --help`).
+
+[mcp_servers.duckdb]
+command = "uvx"
+args = ["mcp-server-motherduck", "--db-path", "./data/analytics.duckdb"]
+
+[mcp_servers.postgres]
+command = "uvx"
+args = ["postgres-mcp", "--access-mode=restricted"]
+env_vars = ["DATABASE_URI"]
+
+[mcp_servers.bigquery]
+command = "npx"
+args = ["-y", "@toolbox-sdk/server", "--prebuilt=bigquery", "--stdio"]
+env = { BIGQUERY_READONLY = "true", BIGQUERY_MAXIMUM_BYTES_BILLED = "10000000000" }
+env_vars = ["BIGQUERY_PROJECT", "GOOGLE_APPLICATION_CREDENTIALS"]
+
+[mcp_servers.snowflake]
+# Snowflake-managed MCP server (streamable HTTP); PAT read from the environment.
+url = "https://<account_url>/api/v2/databases/<db>/schemas/<schema>/mcp-servers/<name>"
+bearer_token_env_var = "SNOWFLAKE_PAT"
+
+[mcp_servers.databricks_sql]
+url = "https://<workspace-host>/api/2.0/mcp/sql"
+bearer_token_env_var = "DATABRICKS_TOKEN"
+
+[mcp_servers.redshift]
+command = "uvx"
+args = ["awslabs.redshift-mcp-server@latest"]
+env_vars = ["AWS_PROFILE", "AWS_REGION"]
+
+[mcp_servers.dbt]
+command = "uvx"
+args = ["dbt-mcp"]
+env_vars = ["DBT_PROJECT_DIR", "DBT_PATH"]

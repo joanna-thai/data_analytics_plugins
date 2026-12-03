@@ -1,0 +1,36 @@
+{
+  "inputs": [
+    { "id": "database-uri", "type": "promptString", "description": "Postgres connection URI (read-only user)", "password": true },
+    { "id": "bigquery-project", "type": "promptString", "description": "BigQuery project id" },
+    { "id": "snowflake-pat", "type": "promptString", "description": "Snowflake programmatic access token", "password": true }
+  ],
+  "servers": {
+    "duckdb": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-motherduck", "--db-path", "${workspaceFolder}/data/analytics.duckdb"]
+    },
+    "postgres": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["postgres-mcp", "--access-mode=restricted"],
+      "env": { "DATABASE_URI": "${input:database-uri}" }
+    },
+    "bigquery": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@toolbox-sdk/server", "--prebuilt=bigquery", "--stdio"],
+      "env": { "BIGQUERY_PROJECT": "${input:bigquery-project}", "BIGQUERY_READONLY": "true" }
+    },
+    "snowflake": {
+      "type": "http",
+      "url": "https://<account_url>/api/v2/databases/<db>/schemas/<schema>/mcp-servers/<name>",
+      "headers": { "Authorization": "Bearer ${input:snowflake-pat}" }
+    },
+    "powerbi-modeling": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@microsoft/powerbi-modeling-mcp@latest", "--start", "--readonly"]
+    }
+  }
+}

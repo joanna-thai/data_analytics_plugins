@@ -1,0 +1,14 @@
+{
+  "dataset": "orders",
+  "checks": [
+    {"type": "row_count_min", "min": 1, "name": "table not empty"},
+    {"type": "not_null", "column": "order_id"},
+    {"type": "unique", "columns": ["order_id"]},
+    {"type": "not_null", "column": "customer_id", "severity": "warn"},
+    {"type": "accepted_values", "column": "status", "values": ["placed", "shipped", "returned", "cancelled"]},
+    {"type": "range", "column": "amount", "min": 0, "max": 100000},
+    {"type": "regex", "column": "email", "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "allow_null": true, "severity": "warn"},
+    {"type": "not_in_future", "column": "created_at"},
+    {"type": "freshness", "column": "loaded_at", "max_age_hours": 24}
+  ]
+}

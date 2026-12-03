@@ -1,0 +1,64 @@
+# Metric specification — copy one file per metric (e.g. metrics/net_revenue_retention.yml)
+# Every field is required unless marked optional. Keep it in version control.
+
+name: net_revenue_retention          # snake_case, unique, includes unit/window if ambiguous
+label: Net revenue retention (NRR)   # human-friendly name shown in dashboards
+version: 1                           # bump when the definition changes
+status: draft                        # draft | approved | deprecated
+type: ratio                          # simple | ratio | derived | cumulative | conversion
+role: north_star                     # north_star | input | guardrail | diagnostic
+owner: revenue-analytics@company     # team accountable for the definition
+decision_supported: >-
+  Quarterly planning of expansion vs acquisition investment.
+
+definition: >-
+  Recurring revenue at the end of the period from accounts that were customers
+  at the start of the period, divided by their recurring revenue at the start.
+
+entity: account                      # what is counted
+grain: month                         # time grain the metric is valid at
+formula:
+  numerator: "start_mrr + expansion_mrr - contraction_mrr - churned_mrr  (for start-of-period accounts)"
+  denominator: "start_mrr  (accounts with mrr > 0 at period start)"
+  aggregation: "sum(numerator) / sum(denominator)  -- never average per-account ratios"
+unit: percent                        # count | currency:USD | percent | ratio | duration:days
+direction: higher_is_better          # higher_is_better | lower_is_better | target_range
+
+filters:
+  include:
+    - "plan_type in ('paid')"
+  exclude:
+    - "is_test_account = true"
+    - "is_internal = true"
+
+time:
+  timestamp_column: mrr_snapshot_date   # event time used for bucketing
+  time_zone: UTC
+  calendar: fiscal                      # calendar | fiscal (describe fiscal year start in DATA_CONTEXT.md)
+  window: trailing_12_months            # day | week | month | trailing_7d | trailing_28d | ...
+  attribution: "changes attributed to the month the MRR change takes effect"
+  complete_after: "5 business days after month end (billing close)"
+
+source:
+  model: analytics.fct_mrr_movements    # table / dbt model / semantic model
+  semantic_layer: metrics.yml#net_revenue_retention   # optional
+  upstream_systems: [stripe, salesforce]
+
+dimensions_allowed: [region, segment, plan, acquisition_channel]   # safe slices
+guardrails: [gross_revenue_retention, logo_churn_rate]
+related_metrics: [arr, expansion_mrr]
+
+validation:
+  reconciles_to: "Finance board deck NRR, FY2025 Q4 = 112% (±0.5pp)"
+  tests:
+    - "denominator > 0"
+    - "0 <= value <= 3"
+
+caveats:
+  - "Annual contracts are normalised to MRR at signing; mid-term upgrades prorated."
+  - "Definition v1 effective 2025-01-01; earlier periods use legacy CRM data."
+
+changelog:
+  - version: 1
+    date: YYYY-MM-DD
+    change: Initial definition

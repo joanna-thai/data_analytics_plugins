@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.egg-info/
+.ipynb_checkpoints/
+# scratch outputs from running examples
+examples/out/
+*.xlsx
+!skills/**/assets/*.xlsx
