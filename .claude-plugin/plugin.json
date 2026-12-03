@@ -1,7 +1,7 @@
 {
   "name": "data-analytics",
   "displayName": "Data Analytics Toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills, commands, specialist agents and safety hooks for data analysts and data scientists: SQL across warehouses (Snowflake, Databricks, BigQuery, Redshift, Postgres, Fabric, DuckDB), Python (pandas/polars/PySpark), dbt, EDA, data quality, statistics and A/B testing, ML and forecasting, metric investigations, and visualization in Power BI, Excel, Tableau, Looker, Streamlit or Python.",
   "author": {
     "name": "data-analytics-plugins contributors"

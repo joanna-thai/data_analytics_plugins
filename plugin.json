@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "data-analytics",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills, specialist agents and safety hooks for data analysts and data scientists: SQL across warehouses, Python, dbt, EDA, data quality, statistics, A/B testing, ML, forecasting, metric investigations and BI (Power BI, Excel, Tableau, Looker, Streamlit).",
   "author": {
     "name": "data-analytics-plugins contributors"

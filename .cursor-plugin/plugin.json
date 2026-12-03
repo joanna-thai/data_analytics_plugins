@@ -1,7 +1,7 @@
 {
   "name": "data-analytics",
   "description": "Skills, commands, specialist agents and rules for data analysts and data scientists: SQL across warehouses, Python, dbt, EDA, data quality, statistics, ML and BI tools.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "data-analytics-plugins contributors"
   },

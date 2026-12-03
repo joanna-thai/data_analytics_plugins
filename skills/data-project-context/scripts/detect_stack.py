@@ -102,6 +102,7 @@ ENV_VAR_RE = re.compile(
     r"FABRIC|DBT|MOTHERDUCK|AWS)_[A-Z0-9_]+)\b"
 )
 SECRET_WORDS = ("PASSWORD", "SECRET", "TOKEN", "KEY", "PRIVATE")
+LOCAL_DATA_SUFFIXES = (".csv", ".tsv", ".parquet", ".jsonl", ".ndjson", ".duckdb", ".db", ".sqlite")
 
 
 def iter_files(root: Path, max_files: int):
@@ -142,6 +143,7 @@ def detect(root: Path, max_files: int) -> dict:
     env_vars: set[str] = set()
     dialect_scores: Counter = Counter()
     sql_files = 0
+    local_data_files = 0
 
     def add(cat: str, val: str, weight: int = 1):
         found.setdefault(cat, Counter())[val] += weight
@@ -149,6 +151,8 @@ def detect(root: Path, max_files: int) -> dict:
     for path in iter_files(root, max_files):
         rel = path.relative_to(root).as_posix()
         name = path.name.lower()
+        if name.endswith(LOCAL_DATA_SUFFIXES):
+            local_data_files += 1
         for rx, cat, val in FILE_SIGNALS:
             if rx.search(rel):
                 add(cat, val)
@@ -188,10 +192,14 @@ def detect(root: Path, max_files: int) -> dict:
         return [v for v, _ in found.get(cat, Counter()).most_common(n)]
 
     warehouse = top("warehouse", 3)
+    if not warehouse and local_data_files:
+        # Only local files and no warehouse signals: DuckDB queries CSV/Parquet/JSON in place.
+        warehouse = [f"duckdb (local files: {local_data_files} found)"]
     dialect_map = {"sqlserver": "tsql", "fabric": "tsql", "mysql": "mysql", "clickhouse": "clickhouse"}
     dialect = [d for d, _ in dialect_scores.most_common(2)]
     if not dialect and warehouse:
-        dialect = [dialect_map.get(warehouse[0], warehouse[0])]
+        first = warehouse[0].split(" ", 1)[0]
+        dialect = [dialect_map.get(first, first)]
 
     return {
         "warehouse": warehouse,
@@ -207,6 +215,7 @@ def detect(root: Path, max_files: int) -> dict:
         "credentials_env_vars": sorted(env_vars)[:30],
         "credentials_note": "names only; values never read" if env_vars else "",
         "sql_files_scanned": sql_files,
+        "local_data_files": local_data_files,
     }
 
 

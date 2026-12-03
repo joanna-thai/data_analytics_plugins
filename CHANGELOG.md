@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Versions follow SemVer, and the
 version in every manifest must match (checked by `tools/validate.py`).
 
+## [0.1.1] - 2026-12-03
+
+### Fixed
+- `detect_stack.py` now suggests DuckDB (local files) for projects that contain only CSV/Parquet/JSONL
+  data files and no warehouse configuration, instead of reporting every field as unknown.
+- CI installs Python via `setup-uv`, so the 3.9 job still runs on Ubuntu 26.04 runners.
+
+### Added
+- Tests for `detect_stack.py`.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
