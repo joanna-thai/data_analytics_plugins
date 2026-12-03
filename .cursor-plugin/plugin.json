@@ -2,9 +2,19 @@
   "name": "data-analytics",
   "description": "Skills, commands, specialist agents and rules for data analysts and data scientists: SQL across warehouses, Python, dbt, EDA, data quality, statistics, ML and BI tools.",
   "version": "0.1.0",
-  "author": { "name": "data-analytics-plugins contributors" },
+  "author": {
+    "name": "data-analytics-plugins contributors"
+  },
   "license": "MIT",
-  "keywords": ["data-analytics", "data-science", "sql", "dbt", "power-bi"],
+  "homepage": "https://github.com/joanna-thai/data_analytics_plugins",
+  "repository": "https://github.com/joanna-thai/data_analytics_plugins",
+  "keywords": [
+    "data-analytics",
+    "data-science",
+    "sql",
+    "dbt",
+    "power-bi"
+  ],
   "skills": "./skills/",
   "agents": "./agents/",
   "commands": "./commands/",

@@ -41,17 +41,17 @@ Streamlit or Python**.
 
 ## Install
 
-Replace `OWNER` with the GitHub account or org that hosts this repo. Full per-tool details,
+Full per-tool details,
 including team rollout and MCP setup, are in [docs/installation.md](docs/installation.md).
 
 | Agent | Install |
 |---|---|
-| **Claude Code** | `/plugin marketplace add OWNER/data_analytics_plugins` then `/plugin install data-analytics@data-analytics-plugins` |
-| **OpenAI Codex** | `codex plugin marketplace add OWNER/data_analytics_plugins` then `codex plugin add data-analytics@data-analytics-plugins` |
-| **GitHub Copilot CLI** | `copilot plugin install OWNER/data_analytics_plugins` |
+| **Claude Code** | `/plugin marketplace add joanna-thai/data_analytics_plugins` then `/plugin install data-analytics@data-analytics-plugins` |
+| **OpenAI Codex** | `codex plugin marketplace add joanna-thai/data_analytics_plugins` then `codex plugin add data-analytics@data-analytics-plugins` |
+| **GitHub Copilot CLI** | `copilot plugin install joanna-thai/data_analytics_plugins` |
 | **VS Code (Copilot)** | add the repo under the `chat.plugins.marketplaces` setting, **or** vendor it: `python3 tools/install.py --agent copilot --target <your-repo>` |
 | **Cursor** | install from the Cursor plugin marketplace (`.cursor-plugin/`), **or** `python3 tools/install.py --agent cursor --target <your-repo>` |
-| **Gemini CLI** | `gemini extensions install https://github.com/OWNER/data_analytics_plugins` |
+| **Gemini CLI** | `gemini extensions install https://github.com/joanna-thai/data_analytics_plugins` |
 | **Any other agent** (anything that reads `AGENTS.md` + `.agents/skills`) | `python3 tools/install.py --agent codex --target <your-repo>` |
 
 Then, inside your data project:

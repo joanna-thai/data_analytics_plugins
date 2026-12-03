@@ -3,7 +3,25 @@
   "displayName": "Data Analytics Toolkit",
   "version": "0.1.0",
   "description": "Skills, commands, specialist agents and safety hooks for data analysts and data scientists: SQL across warehouses (Snowflake, Databricks, BigQuery, Redshift, Postgres, Fabric, DuckDB), Python (pandas/polars/PySpark), dbt, EDA, data quality, statistics and A/B testing, ML and forecasting, metric investigations, and visualization in Power BI, Excel, Tableau, Looker, Streamlit or Python.",
-  "author": { "name": "data-analytics-plugins contributors" },
+  "author": {
+    "name": "data-analytics-plugins contributors"
+  },
   "license": "MIT",
-  "keywords": ["data-analytics", "data-science", "sql", "snowflake", "databricks", "bigquery", "dbt", "power-bi", "excel", "pandas", "statistics", "ab-testing", "visualization"]
+  "homepage": "https://github.com/joanna-thai/data_analytics_plugins",
+  "repository": "https://github.com/joanna-thai/data_analytics_plugins",
+  "keywords": [
+    "data-analytics",
+    "data-science",
+    "sql",
+    "snowflake",
+    "databricks",
+    "bigquery",
+    "dbt",
+    "power-bi",
+    "excel",
+    "pandas",
+    "statistics",
+    "ab-testing",
+    "visualization"
+  ]
 }

@@ -6,7 +6,7 @@ VS Code, Cursor), a Cursor plugin and a Gemini CLI extension. All of them share 
 `skills/` folder. For agents without a plugin system, `tools/install.py` copies or links
 the files into the locations that agent reads.
 
-Replace `OWNER` with the GitHub account/org hosting your copy of this repo.
+If you fork this repo, replace `joanna-thai` with your account or org.
 
 ## Compatibility matrix
 
@@ -27,11 +27,11 @@ between agents, so check the guard hooks fire with a harmless test (below) after
 ## Claude Code
 
 ```text
-/plugin marketplace add OWNER/data_analytics_plugins
+/plugin marketplace add joanna-thai/data_analytics_plugins
 /plugin install data-analytics@data-analytics-plugins
 ```
 
-Or from a shell: `claude plugin marketplace add OWNER/data_analytics_plugins && claude plugin install data-analytics@data-analytics-plugins`.
+Or from a shell: `claude plugin marketplace add joanna-thai/data_analytics_plugins && claude plugin install data-analytics@data-analytics-plugins`.
 
 - Commands are namespaced: `/data-analytics:da-setup`. The short form `/da-setup` also works
   when no other command has that name.
@@ -44,7 +44,7 @@ Or from a shell: `claude plugin marketplace add OWNER/data_analytics_plugins && 
   ```json
   {
     "extraKnownMarketplaces": {
-      "data-analytics-plugins": { "source": { "source": "github", "repo": "OWNER/data_analytics_plugins" } }
+      "data-analytics-plugins": { "source": { "source": "github", "repo": "joanna-thai/data_analytics_plugins" } }
     },
     "enabledPlugins": { "data-analytics@data-analytics-plugins": true }
   }
@@ -53,7 +53,7 @@ Or from a shell: `claude plugin marketplace add OWNER/data_analytics_plugins && 
 ## OpenAI Codex (CLI / IDE / app)
 
 ```bash
-codex plugin marketplace add OWNER/data_analytics_plugins
+codex plugin marketplace add joanna-thai/data_analytics_plugins
 codex plugin add data-analytics@data-analytics-plugins     # or pick it in /plugins
 ```
 
@@ -81,8 +81,8 @@ or run `codex mcp add duckdb -- uvx mcp-server-motherduck --db-path ./data/analy
 **Copilot CLI**
 
 ```bash
-copilot plugin install OWNER/data_analytics_plugins
-# or via the marketplace: copilot plugin marketplace add OWNER/data_analytics_plugins
+copilot plugin install joanna-thai/data_analytics_plugins
+# or via the marketplace: copilot plugin marketplace add joanna-thai/data_analytics_plugins
 ```
 
 This loads the skills, plus the agents from `com.github.copilot/agents/*.agent.md`.
@@ -123,7 +123,7 @@ MCP: use the `mcpServers` object from [`mcp/claude.mcp.json`](../mcp/claude.mcp.
 ## Gemini CLI (and Antigravity CLI)
 
 ```bash
-gemini extensions install https://github.com/OWNER/data_analytics_plugins
+gemini extensions install https://github.com/joanna-thai/data_analytics_plugins
 ```
 
 This loads `GEMINI.md` (the working agreement), `commands/*.toml` (`/da-setup`,
